@@ -65,69 +65,75 @@ export function DashboardToolbar({
   const presets = getPresetRanges();
 
   return (
-    <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+    <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <Calendar className="h-4 w-4 text-slate-400" />
-            <span>Periode</span>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <Calendar className="h-4 w-4 text-slate-400" />
+              <span>Periode</span>
+            </div>
+            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 sm:hidden">
+              {periodLabel}
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
             <input
               type="date"
               value={startDate}
               onChange={(e) => onFilterChange(e.target.value, endDate)}
               aria-label="Tanggal Mulai"
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none sm:px-2.5"
             />
-            <span className="text-xs font-medium text-slate-400">s/d</span>
+            <span className="text-center text-xs font-medium text-slate-400">s/d</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => onFilterChange(startDate, e.target.value)}
               aria-label="Tanggal Akhir"
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none sm:px-2.5"
             />
             {(startDate || endDate) && (
               <button
                 type="button"
                 onClick={onResetFilter}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                className="col-span-3 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 sm:col-span-1"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
               </button>
             )}
           </div>
-          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+          <span className="hidden rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 sm:inline-block">
             {periodLabel}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={onAddCashIn}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 sm:px-3.5 sm:py-2"
           >
-            <Plus className="h-4 w-4" />
-            Tambah Dana Masuk
+            <Plus className="h-4 w-4 shrink-0" />
+            <span className="truncate">Dana Masuk</span>
           </button>
 
           <button
             type="button"
             onClick={onAddCashOut}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 sm:px-3.5 sm:py-2"
           >
-            <Plus className="h-4 w-4" />
-            Catat Pengeluaran
+            <Plus className="h-4 w-4 shrink-0" />
+            <span className="truncate">Pengeluaran</span>
           </button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+      <div className="flex flex-col gap-2.5 border-t border-slate-100 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-semibold text-slate-400">Preset:</span>
+          <span className="mr-0.5 text-[11px] font-semibold text-slate-400">Preset:</span>
           {presets.map((preset) => {
             const isActive = startDate === preset.start && endDate === preset.end;
             return (

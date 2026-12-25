@@ -29,23 +29,135 @@ export function CashOutSection({
 
   return (
     <section className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide text-slate-800">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-indigo-100 text-xs font-bold text-indigo-800">
+          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-indigo-100 text-xs font-bold text-indigo-800">
             2
           </span>
-          Rincian Pengeluaran
+          <span>Rincian Pengeluaran</span>
         </h2>
         <button
           type="button"
           onClick={onAdd}
-          className="text-xs font-semibold text-indigo-700 hover:text-indigo-800 hover:underline"
+          className="shrink-0 text-xs font-semibold text-indigo-700 hover:text-indigo-800 hover:underline"
         >
-          + Catat Pengeluaran
+          + Pengeluaran
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      {/* Tampilan Card Khusus HP */}
+      <div className="space-y-2.5 md:hidden">
+        {items.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-200 px-4 py-7 text-center text-xs text-slate-400">
+            Belum ada data pengeluaran (Rp 0). Klik{" "}
+            <button
+              type="button"
+              onClick={onAdd}
+              className="font-semibold text-indigo-600 hover:underline"
+            >
+              + Pengeluaran
+            </button>{" "}
+            untuk menambahkan transaksi dan bukti struk.
+          </div>
+        ) : (
+          items.map((co, index) => (
+            <div
+              key={co.id}
+              onClick={() => onView(co)}
+              className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs active:bg-indigo-50/40"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                    <span className="text-slate-400">#{index + 1}</span>
+                    <span>{formatDateId(co.transactionDate, true)}</span>
+                    {co.receipt?.receiptNumber && (
+                      <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">
+                        Bukti {co.receipt.receiptNumber}/{totalReceipts}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 text-sm font-bold text-slate-900">{co.description}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                      {co.category}
+                    </span>
+                    {co.subWallet && (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                        {co.subWallet.name}
+                      </span>
+                    )}
+                    {co.receipt?.merchantName && (
+                      <span className="truncate text-[11px] text-slate-500">
+                        • {co.receipt.merchantName}
+                      </span>
+                    )}
+                  </div>
+                  {co.notes && <div className="mt-1 text-xs text-slate-500">{co.notes}</div>}
+                </div>
+
+                <div className="shrink-0 text-right">
+                  <div className="text-sm font-extrabold tabular-nums text-rose-700">
+                    {formatRupiah(co.totalAmount)}
+                  </div>
+                  {co.adminFee > 0 && (
+                    <div className="mt-0.5 text-[10px] tabular-nums text-slate-500">
+                      Admin {formatRupiah(co.adminFee)}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div
+                className="mt-2.5 flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  onClick={() => onView(co)}
+                  className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+                >
+                  <Eye className="h-3 w-3" /> Bukti
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onEdit(co)}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  <Pencil className="h-3 w-3" /> Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(co)}
+                  className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50/70 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                >
+                  <Trash2 className="h-3 w-3" /> Hapus
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+
+        <div className="rounded-xl border border-rose-200 bg-rose-50/60 px-3.5 py-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              Total Pengeluaran
+            </span>
+            <span className="text-sm font-extrabold tabular-nums text-rose-800">
+              {formatRupiah(totalCashOut)}
+            </span>
+          </div>
+          {totalAdminFee > 0 && (
+            <div className="mt-0.5 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+              <span>Pokok: {formatRupiah(subtotalAmount)}</span>
+              <span>Admin: {formatRupiah(totalAdminFee)}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Tampilan Tabel Tablet & Desktop */}
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 md:block">
         <table className="w-full min-w-[820px] text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
             <tr>

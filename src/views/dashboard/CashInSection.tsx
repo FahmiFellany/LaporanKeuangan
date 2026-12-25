@@ -21,23 +21,97 @@ export function CashInSection({
 }: CashInSectionProps) {
   return (
     <section className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide text-slate-800">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100 text-xs font-bold text-emerald-800">
+          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-xs font-bold text-emerald-800">
             1
           </span>
-          Ringkasan Dana Masuk
+          <span>Ringkasan Dana Masuk</span>
         </h2>
         <button
           type="button"
           onClick={onAdd}
-          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+          className="shrink-0 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
         >
-          + Tambah Dana Masuk
+          + Dana Masuk
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      {/* Tampilan Card Khusus HP */}
+      <div className="space-y-2.5 md:hidden">
+        {items.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-200 px-4 py-7 text-center text-xs text-slate-400">
+            Belum ada data dana masuk (Rp 0). Klik{" "}
+            <button
+              type="button"
+              onClick={onAdd}
+              className="font-semibold text-emerald-600 hover:underline"
+            >
+              + Dana Masuk
+            </button>{" "}
+            untuk mencatat Saldo Awal atau pemasukan.
+          </div>
+        ) : (
+          items.map((ci, index) => (
+            <div
+              key={ci.id}
+              className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                    <span className="text-slate-400">#{index + 1}</span>
+                    {ci.isInitialBalance || !ci.date ? (
+                      <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                        Saldo Awal
+                      </span>
+                    ) : (
+                      <span>{formatDateId(ci.date, true)}</span>
+                    )}
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                      {ci.sourceAccount}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-sm font-bold text-slate-900">{ci.description}</div>
+                  {ci.notes && <div className="mt-0.5 text-xs text-slate-500">{ci.notes}</div>}
+                </div>
+                <div className="shrink-0 text-right text-sm font-extrabold tabular-nums text-emerald-700">
+                  {formatRupiah(ci.amount)}
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onEdit(ci)}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  <Pencil className="h-3 w-3" /> Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(ci)}
+                  className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50/70 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                >
+                  <Trash2 className="h-3 w-3" /> Hapus
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+
+        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+            Total Dana Tersedia
+          </span>
+          <span className="text-sm font-extrabold tabular-nums text-emerald-800">
+            {formatRupiah(totalCashIn)}
+          </span>
+        </div>
+      </div>
+
+      {/* Tampilan Tabel Tablet & Desktop */}
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 md:block">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
             <tr>

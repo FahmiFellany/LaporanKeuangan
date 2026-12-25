@@ -39,7 +39,7 @@ export function PrintToolbar({
   })();
 
   return (
-    <div className="sticky top-16 z-20 mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm print:hidden lg:flex-row lg:items-center lg:justify-between">
+    <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:sticky sm:top-16 sm:z-20 sm:p-4 print:hidden lg:flex-row lg:items-center lg:justify-between">
       <div className="flex flex-wrap items-center gap-3">
         <Link
           href="/"

@@ -25,9 +25,9 @@ export function ReceiptViewerModal({
   const isPdf = isPdfUrl(receipt?.fileUrl);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-2 backdrop-blur-xs sm:p-4">
+      <div className="flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
+        <div className="flex items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3.5 sm:items-center sm:px-6 sm:py-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
               <ReceiptIcon className="h-5 w-5" />
@@ -74,7 +74,7 @@ export function ReceiptViewerModal({
         </div>
 
         <div className="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12">
-          <div className="flex flex-col border-b border-slate-200 bg-slate-100/80 p-5 lg:col-span-5 lg:border-r lg:border-b-0">
+          <div className="flex flex-col border-b border-slate-200 bg-slate-100/80 p-4 sm:p-5 lg:col-span-5 lg:border-r lg:border-b-0">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Lampiran Foto / PDF Struk

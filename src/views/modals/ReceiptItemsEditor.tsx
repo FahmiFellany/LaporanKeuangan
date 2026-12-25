@@ -38,7 +38,7 @@ export function ReceiptItemsEditor({
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <label className="text-xs font-semibold text-slate-700">
           Rincian Item Barang (Nota Toko / Marketplace)
         </label>
@@ -52,44 +52,50 @@ export function ReceiptItemsEditor({
       </div>
 
       {items.length > 0 && (
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+        <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
           {items.map((item, idx) => (
-            <div key={idx} className="grid grid-cols-12 items-center gap-2">
+            <div
+              key={idx}
+              className="grid grid-cols-12 items-center gap-2 rounded-lg border border-slate-200/70 bg-white p-2 sm:border-0 sm:bg-transparent sm:p-0"
+            >
               <input
                 type="text"
                 placeholder="Nama barang"
                 value={item.name}
                 onChange={(e) => updateRow(idx, "name", e.target.value)}
-                className="col-span-5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                className="col-span-12 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 sm:col-span-5"
               />
               <input
                 type="number"
                 min={1}
                 placeholder="Qty"
+                aria-label="Jumlah item"
                 value={item.qty}
                 onChange={(e) => updateRow(idx, "qty", e.target.value)}
-                className="col-span-2 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center text-xs tabular-nums text-slate-900"
+                className="col-span-3 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center text-xs tabular-nums text-slate-900 sm:col-span-2"
               />
               <input
                 type="number"
                 min={0}
-                placeholder="Harga satuan"
+                placeholder="Harga satuan (Rp)"
+                aria-label="Harga satuan"
                 value={item.unitPrice}
                 onChange={(e) => updateRow(idx, "unitPrice", e.target.value)}
-                className="col-span-4 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-right text-xs tabular-nums text-slate-900"
+                className="col-span-7 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-right text-xs tabular-nums text-slate-900 sm:col-span-4"
               />
               <button
                 type="button"
+                aria-label="Hapus item"
                 onClick={() => removeRow(idx)}
-                className="col-span-1 flex justify-center text-slate-400 hover:text-rose-600"
+                className="col-span-2 flex justify-center rounded-md py-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 sm:col-span-1"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
           ))}
 
-          <div className="flex items-center justify-between border-t border-slate-200 pt-2">
-            <span className="text-xs font-semibold text-slate-600 tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
+            <span className="text-xs font-semibold tabular-nums text-slate-600">
               Total Item: {formatRupiah(itemsTotal)}
             </span>
             {itemsTotal > 0 && (

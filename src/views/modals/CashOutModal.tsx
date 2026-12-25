@@ -17,6 +17,7 @@ import {
   ReceiptDetailsSection,
   type ReceiptFormState,
 } from "@/views/modals/ReceiptDetailsSection";
+import { ReceiptScannerBanner } from "@/views/modals/ReceiptScannerBanner";
 
 interface CashOutModalProps {
   open: boolean;
@@ -93,6 +94,9 @@ function CashOutModalContent({
     buildInitialReceipt(editingItem)
   );
   const toast = useToast();
+  const [scanning, setScanning] = useState(false);
+  const [scanSummary, setScanSummary] = useState<string | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,6 +104,83 @@ function CashOutModalContent({
   const numAmount = Math.max(0, Number(amount.replace(/[^\d]/g, "")) || 0);
   const numAdminFee = Math.max(0, Number(adminFee.replace(/[^\d]/g, "")) || 0);
   const computedTotal = includeAdminInTotal ? numAmount + numAdminFee : numAmount;
+
+  const handleScanReceiptFile = async (file: File) => {
+    setError(null);
+    setScanError(null);
+    setScanSummary(null);
+    setScanning(true);
+
+    try {
+      const prepared = await compressReceiptImage(file);
+      const [scanResult, uploadResult] = await Promise.allSettled([
+        financeApi.scanReceipt(prepared.file),
+        financeApi.uploadReceipt(prepared.file),
+      ]);
+
+      if (scanResult.status === "rejected") {
+        throw scanResult.reason;
+      }
+
+      const data = scanResult.value;
+      const uploadedUrl =
+        uploadResult.status === "fulfilled" ? uploadResult.value.fileUrl : receipt.fileUrl;
+
+      if (data.transactionDate) {
+        setTransactionDate(data.transactionDate);
+      }
+      if (data.description) {
+        setDescription(data.description);
+      }
+      if (data.category) {
+        setCategory(data.category);
+      }
+      if (data.amount > 0) {
+        setAmount(String(data.amount));
+      }
+      setAdminFee(String(data.adminFee ?? 0));
+
+      setReceipt((prev) => ({
+        ...prev,
+        transactionType: data.transactionType || prev.transactionType,
+        merchantName: data.merchantName || data.description || prev.merchantName,
+        merchantLocation: data.merchantLocation ?? "",
+        sourceAccount: data.sourceAccount || prev.sourceAccount,
+        referenceNo: data.referenceNo ?? "",
+        qrisRefNo: data.qrisRefNo ?? "",
+        items:
+          data.items.length > 0
+            ? data.items.map((it) => ({
+                name: it.name,
+                qty: String(it.qty),
+                unitPrice: String(it.price),
+              }))
+            : prev.items,
+        fileUrl: uploadedUrl ?? prev.fileUrl,
+      }));
+      setShowReceipt(true);
+
+      const detailsCount = data.items.length;
+      const summary =
+        data.detectedType === "CASH_IN"
+          ? `Catatan: AI mendeteksi bukti ini mirip Dana Masuk. Form & lampiran tetap diisi otomatis (${data.modelUsed}).`
+          : `Auto-fill berhasil (${data.modelUsed})${detailsCount > 0 ? ` • ${detailsCount} item barang terbaca` : ""}${uploadResult.status === "fulfilled" ? " • file bukti otomatis terlampir" : ""}.`;
+      setScanSummary(summary);
+
+      if (data.detectedType === "CASH_IN") {
+        toast.info("Bukti terdeteksi mirip Dana Masuk, namun detail form tetap diisi otomatis.");
+      } else {
+        toast.success("Struk berhasil dipindai & diisi otomatis oleh Gemini AI.");
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Gagal memindai struk dengan Gemini AI.";
+      setScanError(message);
+      toast.error(message);
+    } finally {
+      setScanning(false);
+    }
+  };
 
   const handleUploadFile = async (file: File) => {
     setError(null);
@@ -224,6 +305,15 @@ function CashOutModalContent({
               {error}
             </div>
           )}
+
+          <ReceiptScannerBanner
+            accent="indigo"
+            subtitle="Unggah atau tarik foto struk belanja, QRIS, VA, atau PDF — AI otomatis mengisi seluruh kolom & melampirkan bukti."
+            scanning={scanning}
+            scanSummary={scanSummary}
+            scanError={scanError}
+            onSelectFile={(file) => void handleScanReceiptFile(file)}
+          />
 
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -394,7 +484,7 @@ function CashOutModalContent({
             </button>
             <button
               type="submit"
-              disabled={submitting || uploading}
+              disabled={submitting || uploading || scanning}
               className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-60"
             >
               {submitting

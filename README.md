@@ -9,7 +9,8 @@ Aplikasi web ERP Keuangan full-stack **Single-User** (tanpa sistem login, langsu
   - **Grafik Distribusi Pengeluaran per Kategori** yang interaktif (klik kategori untuk langsung memfilter tabel).
   - 4 Kartu Ringkasan Utama: **Total Dana Tersedia**, **Total Pengeluaran**, **Saldo Sisa dari Belanja**, dan **Sisa Saldo Akhir (Tunai/Rekening)**.
   - Pratinjau laporan lengkap dalam satu layar yang terbagi menjadi 3 bagian: **Ringkasan Dana Masuk**, **Rincian Pengeluaran**, dan **Rekapitulasi Saldo Akhir**.
-- **Form Input Transaksi Cepat, Kompresi Otomatis, & Upload Bukti**:
+- **Form Input Transaksi Cepat, Auto-Scan AI Gemini, Kompresi Otomatis, & Upload Bukti**:
+  - **Scan Struk Otomatis (AI Gemini 2.5 Flash)** di formulir **Dana Masuk** & **Catat Pengeluaran**: cukup unggah foto struk/transfer (JPG, PNG, WEBP) atau PDF, AI otomatis membaca & mengisi tanggal, keterangan, sumber akun, nominal, biaya admin, kategori, nomor referensi/QRIS, rincian barang (`itemsJson`), serta langsung melampirkan file bukti.
   - **+ Tambah Dana Masuk** dengan toggle khusus *Sisa Uang Sebelumnya (Saldo Awal)* (otomatis mengisi tanggal `-`).
   - **+ Catat Pengeluaran** dengan nominal utama, biaya admin VA/Bank, rincian item barang, dan drag-and-drop upload bukti gambar/PDF (**auto-kompresi foto kamera HP di browser** sebelum diunggah ke database PostgreSQL).
   - **Modal Viewer Bukti Transaksi** (side-by-side antara foto/PDF struk dan tabel detail audit) saat baris pengeluaran diklik.
@@ -39,9 +40,10 @@ Proyek ini disusun dengan pola **OOP MVC (Model–View–Controller)** modular:
 3. Pada bagian **Environment Variables**, tambahkan:
    ```env
    DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+   GEMINI_API_KEY=your-gemini-api-key
    APP_PASSWORD=ganti-dengan-pin-atau-password-pribadi
    ```
-   *(Jika menghubungkan database Neon/Supabase langsung lewat tab **Storage** di proyek Vercel, `DATABASE_URL` akan terisi otomatis. `APP_PASSWORD` bersifat opsional—aktifkan agar dashboard online terkunci dengan PIN/Password.)*
+   *(Jika menghubungkan database Neon/Supabase langsung lewat tab **Storage** di proyek Vercel, `DATABASE_URL` akan terisi otomatis. `GEMINI_API_KEY` mengaktifkan fitur Auto-Scan struk AI, dan `APP_PASSWORD` opsional untuk mengunci akses dashboard.)*
 4. Klik **Deploy**. Vercel akan otomatis menjalankan `npm run build` (`prisma generate && prisma db push && next build`) untuk membuat seluruh tabel di database Neon secara otomatis.
 
 ## Panduan Instalasi & Menjalankan di Lokal

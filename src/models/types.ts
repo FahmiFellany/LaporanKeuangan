@@ -129,3 +129,26 @@ export interface SubWalletInput {
   appendNote?: string;
   autoCloseIfZero?: boolean;
 }
+
+export interface ScannedReceiptItem {
+  name: string;
+  qty: number;
+  price: number;
+}
+
+export interface ReceiptScanResultDTO {
+  detectedType: "CASH_IN" | "CASH_OUT";
+  transactionDate: string | null;
+  description: string;
+  sourceAccount: string;
+  amount: number;
+  adminFee: number;
+  category: string;
+  transactionType: string;
+  merchantName: string;
+  merchantLocation: string | null;
+  referenceNo: string | null;
+  qrisRefNo: string | null;
+  items: ScannedReceiptItem[];
+  modelUsed: string;
+}

@@ -3,8 +3,11 @@
 import { useState } from "react";
 import { Landmark, X } from "lucide-react";
 import { SOURCE_ACCOUNTS, formatDateInputValue, formatRupiah } from "@/lib/format";
+import { compressReceiptImage } from "@/lib/imageCompression";
 import type { CashInDTO } from "@/models/types";
 import { financeApi } from "@/services/FinanceApiService";
+import { useToast } from "@/views/common/ToastProvider";
+import { ReceiptScannerBanner } from "@/views/modals/ReceiptScannerBanner";
 
 interface CashInModalProps {
   open: boolean;
@@ -31,6 +34,7 @@ function CashInModalContent({
   onSaved,
   editingItem,
 }: Omit<CashInModalProps, "open">) {
+  const toast = useToast();
   const [isInitialBalance, setIsInitialBalance] = useState(
     editingItem?.isInitialBalance ?? false
   );
@@ -45,6 +49,10 @@ function CashInModalContent({
   );
   const [amount, setAmount] = useState(editingItem ? String(editingItem.amount) : "");
   const [notes, setNotes] = useState(editingItem?.notes ?? "");
+
+  const [scanning, setScanning] = useState(false);
+  const [scanSummary, setScanSummary] = useState<string | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,6 +60,65 @@ function CashInModalContent({
     setIsInitialBalance(checked);
     if (checked && !description.trim()) {
       setDescription("Sisa Uang Sebelumnya (Saldo Awal)");
+    }
+  };
+
+  const handleScanFile = async (file: File) => {
+    setScanError(null);
+    setScanSummary(null);
+    setError(null);
+    setScanning(true);
+
+    try {
+      const prepared = await compressReceiptImage(file);
+      const result = await financeApi.scanReceipt(prepared.file);
+
+      if (result.transactionDate) {
+        setIsInitialBalance(false);
+        setDate(result.transactionDate);
+      }
+      if (result.description) {
+        setDescription(result.description);
+      }
+      if (result.sourceAccount) {
+        setSourceAccount(result.sourceAccount);
+      }
+      if (result.amount > 0) {
+        setAmount(String(result.amount));
+      }
+
+      const noteParts: string[] = [];
+      if (result.merchantName && result.merchantName !== result.description) {
+        noteParts.push(`Pengirim/Sumber: ${result.merchantName}`);
+      }
+      if (result.referenceNo) {
+        noteParts.push(`Ref: ${result.referenceNo}`);
+      }
+      if (result.qrisRefNo) {
+        noteParts.push(`QRIS/RRN: ${result.qrisRefNo}`);
+      }
+      if (noteParts.length > 0) {
+        setNotes(noteParts.join(" • "));
+      }
+
+      const typeNotice =
+        result.detectedType === "CASH_OUT"
+          ? "Catatan: AI mendeteksi bukti ini mirip Pengeluaran. Form tetap diisi otomatis—silakan periksa ulang."
+          : `Auto-fill berhasil (${result.modelUsed}). Silakan periksa kembali nominal & keterangan sebelum menyimpan.`;
+
+      setScanSummary(typeNotice);
+      if (result.detectedType === "CASH_OUT") {
+        toast.info("Bukti terdeteksi mirip Pengeluaran, tapi kolom tetap diisi otomatis.");
+      } else {
+        toast.success("Data Dana Masuk berhasil diisi otomatis dari bukti transaksi.");
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Gagal memindai bukti transaksi dengan AI.";
+      setScanError(message);
+      toast.error(message);
+    } finally {
+      setScanning(false);
     }
   };
 
@@ -94,7 +161,7 @@ function CashInModalContent({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
+      <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
@@ -118,12 +185,21 @@ function CashInModalContent({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+        <form onSubmit={handleSubmit} className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
           {error && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
               {error}
             </div>
           )}
+
+          <ReceiptScannerBanner
+            accent="emerald"
+            subtitle="Unggah atau tarik bukti transfer masuk / top-up (JPG, PNG, WEBP, PDF) untuk auto-fill tanggal, sumber, dan nominal."
+            scanning={scanning}
+            scanSummary={scanSummary}
+            scanError={scanError}
+            onSelectFile={(file) => void handleScanFile(file)}
+          />
 
           <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
             <div>
@@ -214,7 +290,7 @@ function CashInModalContent({
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
             {numericAmount > 0 && (
-              <p className="mt-1 text-xs font-medium text-emerald-700 tabular-nums">
+              <p className="mt-1 text-xs font-medium tabular-nums text-emerald-700">
                 Terbaca: {formatRupiah(numericAmount)}
               </p>
             )}
@@ -243,7 +319,7 @@ function CashInModalContent({
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || scanning}
               className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60"
             >
               {submitting ? "Menyimpan..." : editingItem ? "Simpan Perubahan" : "Simpan Dana Masuk"}

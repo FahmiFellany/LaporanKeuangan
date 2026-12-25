@@ -3,6 +3,7 @@ import type {
   CashInInput,
   CashOutDTO,
   CashOutInput,
+  ReceiptScanResultDTO,
   ReportResponseDTO,
   SubWalletDTO,
   SubWalletInput,
@@ -58,6 +59,15 @@ export class FinanceApiService {
     const formData = new FormData();
     formData.append("file", file);
     return this.requestJson<{ fileUrl: string; filename: string }>("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+  }
+
+  async scanReceipt(file: File): Promise<ReceiptScanResultDTO> {
+    const formData = new FormData();
+    formData.append("file", file);
+    return this.requestJson<ReceiptScanResultDTO>("/api/scan-receipt", {
       method: "POST",
       body: formData,
     });

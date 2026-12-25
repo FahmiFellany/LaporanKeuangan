@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model CashIn {
+  id               String    @id @default(cuid())
+  date             DateTime?
+  isInitialBalance Boolean   @default(false)
+  description      String
+  sourceAccount    String
+  amount           Int
+  notes            String?
+  createdAt        DateTime  @default(now())
+}
+
+model CashOut {
+  id                  String     @id @default(cuid())
+  transactionDate     DateTime
+  description         String
+  category            String
+  amount              Int
+  adminFee            Int        @default(0)
+  includeAdminInTotal Boolean    @default(true)
+  totalAmount         Int
+  notes               String?
+  receiptId           String?    @unique
+  receipt             Receipt?   @relation(fields: [receiptId], references: [id], onDelete: SetNull)
+  subWalletId         String?
+  subWallet           SubWallet? @relation(fields: [subWalletId], references: [id], onDelete: SetNull)
+  createdAt           DateTime   @default(now())
+}
+
+model Receipt {
+  id               String   @id @default(cuid())
+  receiptNumber    Int?
+  transactionType  String
+  merchantName     String
+  merchantLocation String?
+  sourceAccount    String
+  referenceNo      String?
+  qrisRefNo        String?
+  itemsJson        String?
+  fileUrl          String?
+  cashOut          CashOut?
+  createdAt        DateTime @default(now())
+}
+
+model SubWallet {
+  id               String    @id @default(cuid())
+  name             String
+  allocatedAmount  Int       @default(0)
+  usedAmount       Int       @default(0)
+  adminFeeAmount   Int       @default(0)
+  refundedAmount   Int       @default(0)
+  remainingBalance Int       @default(0)
+  status           String    @default("Aktif")
+  notes            String?
+  cashOuts         CashOut[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}

@@ -195,7 +195,7 @@ export function ReceiptDetailsSection({
                     : "Tarik & lepas file di sini, atau klik untuk memilih"}
                 </div>
                 <div className="mt-1 text-[11px] text-slate-400">
-                  Mendukung PNG, JPG, WEBP, atau PDF (Maks. 4 MB)
+                  Mendukung PNG, JPG, WEBP (auto-kompresi), atau PDF (Maks. 4 MB)
                 </div>
                 <input
                   ref={fileInputRef}

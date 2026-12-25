@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, Plus, Wallet } from "lucide-react";
 import type { SubWalletDTO } from "@/models/types";
 import { financeApi } from "@/services/FinanceApiService";
+import { ConfirmDialog } from "@/views/common/ConfirmDialog";
+import { useToast } from "@/views/common/ToastProvider";
 import { SubWalletSummaryGrid } from "@/views/sub-wallets/SubWalletSummaryGrid";
 import { SubWalletCard, type SubWalletQuickMode } from "@/views/sub-wallets/SubWalletCard";
 import { SubWalletFormModal } from "@/views/sub-wallets/SubWalletFormModal";
@@ -15,6 +17,7 @@ interface SubWalletsViewProps {
 }
 
 export function SubWalletsView({ initialItems }: SubWalletsViewProps) {
+  const toast = useToast();
   const [items, setItems] = useState<SubWalletDTO[]>(initialItems);
   const [loading, setLoading] = useState(false);
 
@@ -24,23 +27,34 @@ export function SubWalletsView({ initialItems }: SubWalletsViewProps) {
   const [quickTarget, setQuickTarget] = useState<SubWalletDTO | null>(null);
   const [quickMode, setQuickMode] = useState<SubWalletQuickMode>("allocate");
 
+  const [deleteTarget, setDeleteTarget] = useState<SubWalletDTO | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   const reload = useCallback(async () => {
     setLoading(true);
     try {
       const next = await financeApi.getSubWallets();
       setItems(next);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal memuat data Sub-Wallet.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
-  const handleDelete = async (sw: SubWalletDTO) => {
-    const confirmed = window.confirm(
-      `Hapus Sub-Wallet "${sw.name}"? Saldo Sisa dari Belanja di Dashboard akan langsung menyesuaikan.`
-    );
-    if (!confirmed) return;
-    await financeApi.deleteSubWallet(sw.id);
-    void reload();
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await financeApi.deleteSubWallet(deleteTarget.id);
+      toast.success(`Sub-Wallet "${deleteTarget.name}" berhasil dihapus.`);
+      setDeleteTarget(null);
+      await reload();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal menghapus Sub-Wallet.");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -113,7 +127,7 @@ export function SubWalletsView({ initialItems }: SubWalletsViewProps) {
                   setEditing(target);
                   setFormOpen(true);
                 }}
-                onDelete={(target) => void handleDelete(target)}
+                onDelete={(target) => setDeleteTarget(target)}
                 onQuickAction={(target, mode) => {
                   setQuickTarget(target);
                   setQuickMode(mode);
@@ -131,14 +145,38 @@ export function SubWalletsView({ initialItems }: SubWalletsViewProps) {
           setFormOpen(false);
           setEditing(null);
         }}
-        onSaved={() => void reload()}
+        onSaved={() => {
+          toast.success(
+            editing ? "Sub-Wallet berhasil diperbarui." : "Sub-Wallet baru berhasil dibuat."
+          );
+          void reload();
+        }}
       />
 
       <SubWalletQuickModal
         target={quickTarget}
         mode={quickMode}
         onClose={() => setQuickTarget(null)}
-        onSaved={() => void reload()}
+        onSaved={() => {
+          toast.success("Mutasi Sub-Wallet berhasil dicatat.");
+          void reload();
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Hapus Sub-Wallet?"
+        description={
+          deleteTarget
+            ? `Sub-Wallet "${deleteTarget.name}" akan dihapus permanen. Saldo Sisa dari Belanja di Dashboard akan langsung menyesuaikan.`
+            : ""
+        }
+        confirmLabel="Ya, Hapus"
+        loading={deleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => {
+          if (!deleting) setDeleteTarget(null);
+        }}
       />
     </div>
   );

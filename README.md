@@ -5,13 +5,17 @@ Aplikasi web ERP Keuangan full-stack **Single-User** (tanpa sistem login, langsu
 ## Fitur Utama
 
 - **Dashboard & Rekapitulasi Real-Time (Rp 0 saat pertama kali dijalankan)**:
-  - Filter rentang tanggal laporan (misalnya `19 – 24 Desember 2026`).
+  - Filter rentang tanggal laporan + tombol **preset periode cepat** (*Semua*, *Minggu Ini*, *Bulan Ini*, *Bulan Lalu*), **pencarian teks**, dan **filter kategori** real-time.
+  - **Grafik Distribusi Pengeluaran per Kategori** yang interaktif (klik kategori untuk langsung memfilter tabel).
   - 4 Kartu Ringkasan Utama: **Total Dana Tersedia**, **Total Pengeluaran**, **Saldo Sisa dari Belanja**, dan **Sisa Saldo Akhir (Tunai/Rekening)**.
-  - Pratinjau laporan lengkap dalam satu layar yang terbagi menjadi 3 bagian: **1. Ringkasan Dana Masuk**, **2. Rincian Pengeluaran**, dan **3. Rekapitulasi Saldo Akhir**.
-- **Form Input Transaksi Cepat & Upload Bukti**:
+  - Pratinjau laporan lengkap dalam satu layar yang terbagi menjadi 3 bagian: **Ringkasan Dana Masuk**, **Rincian Pengeluaran**, dan **Rekapitulasi Saldo Akhir**.
+- **Form Input Transaksi Cepat, Kompresi Otomatis, & Upload Bukti**:
   - **+ Tambah Dana Masuk** dengan toggle khusus *Sisa Uang Sebelumnya (Saldo Awal)* (otomatis mengisi tanggal `-`).
-  - **+ Catat Pengeluaran** dengan nominal utama, biaya admin VA/Bank, rincian item barang, dan drag-and-drop upload bukti gambar/PDF (maks. 4 MB, tersimpan langsung di database PostgreSQL sehingga kompatibel penuh dengan Vercel serverless).
+  - **+ Catat Pengeluaran** dengan nominal utama, biaya admin VA/Bank, rincian item barang, dan drag-and-drop upload bukti gambar/PDF (**auto-kompresi foto kamera HP di browser** sebelum diunggah ke database PostgreSQL).
   - **Modal Viewer Bukti Transaksi** (side-by-side antara foto/PDF struk dan tabel detail audit) saat baris pengeluaran diklik.
+- **Keamanan & Cadangan Data (Cloud-Ready)**:
+  - **Kunci PIN / Password Opsional (`APP_PASSWORD`)** via Next.js 16 `proxy.ts` dan cookie `HttpOnly` untuk mengamankan dashboard online di Vercel.
+  - **Backup & Restore JSON 1-Klik** (`/api/backup`) mencakup seluruh transaksi, sub-wallet, dan file bukti struk.
 - **Modul Rekonsiliasi / Sub-Wallet (`/sub-wallets`)**:
   - Pelacakan alokasi tunai, top-up bertahap e-wallet (OVO/ShopeePay), pemakaian riil, potongan admin, dan refund ke rekening utama yang otomatis menyetor nilai sisa ke **Saldo Sisa dari Belanja**.
 - **Ekspor Laporan 1-Klik**:
@@ -35,8 +39,9 @@ Proyek ini disusun dengan pola **OOP MVC (Model–View–Controller)** modular:
 3. Pada bagian **Environment Variables**, tambahkan:
    ```env
    DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+   APP_PASSWORD=ganti-dengan-pin-atau-password-pribadi
    ```
-   *(Jika menghubungkan database Neon/Supabase langsung lewat tab **Storage** di proyek Vercel, `DATABASE_URL` akan terisi otomatis.)*
+   *(Jika menghubungkan database Neon/Supabase langsung lewat tab **Storage** di proyek Vercel, `DATABASE_URL` akan terisi otomatis. `APP_PASSWORD` bersifat opsional—aktifkan agar dashboard online terkunci dengan PIN/Password.)*
 4. Klik **Deploy**. Vercel akan otomatis menjalankan `npm run build` (`prisma generate && prisma db push && next build`) untuk membuat seluruh tabel di database Neon secara otomatis.
 
 ## Panduan Instalasi & Menjalankan di Lokal

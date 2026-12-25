@@ -34,7 +34,7 @@ export function CashOutSection({
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-indigo-100 text-xs font-bold text-indigo-800">
             2
           </span>
-          2. Rincian Pengeluaran
+          Rincian Pengeluaran
         </h2>
         <button
           type="button"

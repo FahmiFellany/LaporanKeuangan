@@ -17,7 +17,7 @@ export function FinalBalanceSection({ summary, subWallets }: FinalBalanceSection
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-900 text-xs font-bold text-white">
             3
           </span>
-          3. Rekapitulasi Saldo Akhir
+          Rekapitulasi Saldo Akhir
         </h2>
         <Link href="/sub-wallets" className="text-xs font-semibold text-amber-700 hover:underline">
           Atur Rekonsiliasi Sub-Wallet →

@@ -83,6 +83,19 @@ export class FinanceApiService {
       method: "DELETE",
     });
   }
+
+  restoreBackup(
+    payload: unknown
+  ): Promise<{
+    success: boolean;
+    restored: { cashIns: number; cashOuts: number; subWallets: number; uploadedFiles: number };
+  }> {
+    return this.requestJson("/api/backup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  }
 }
 
 export const financeApi = new FinanceApiService();

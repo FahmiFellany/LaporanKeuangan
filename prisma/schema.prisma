@@ -17,6 +17,9 @@ model CashIn {
   amount           Int
   notes            String?
   createdAt        DateTime  @default(now())
+
+  @@index([date])
+  @@index([isInitialBalance])
 }
 
 model CashOut {
@@ -34,6 +37,9 @@ model CashOut {
   subWalletId         String?
   subWallet           SubWallet? @relation(fields: [subWalletId], references: [id], onDelete: SetNull)
   createdAt           DateTime   @default(now())
+
+  @@index([transactionDate])
+  @@index([category])
 }
 
 model Receipt {

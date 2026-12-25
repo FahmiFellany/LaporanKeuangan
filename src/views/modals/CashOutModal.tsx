@@ -9,8 +9,10 @@ import {
   formatRupiah,
   parseReceiptItems,
 } from "@/lib/format";
+import { compressReceiptImage, formatFileSize } from "@/lib/imageCompression";
 import type { CashOutDTO, SubWalletDTO } from "@/models/types";
 import { financeApi } from "@/services/FinanceApiService";
+import { useToast } from "@/views/common/ToastProvider";
 import {
   ReceiptDetailsSection,
   type ReceiptFormState,
@@ -90,6 +92,7 @@ function CashOutModalContent({
   const [receipt, setReceipt] = useState<ReceiptFormState>(() =>
     buildInitialReceipt(editingItem)
   );
+  const toast = useToast();
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,11 +105,21 @@ function CashOutModalContent({
     setError(null);
     setUploading(true);
     try {
-      const res = await financeApi.uploadReceipt(file);
+      const prepared = await compressReceiptImage(file);
+      const res = await financeApi.uploadReceipt(prepared.file);
       setReceipt((prev) => ({ ...prev, fileUrl: res.fileUrl }));
       setShowReceipt(true);
+      if (prepared.compressed) {
+        toast.info(
+          `Foto struk dikompresi otomatis (${formatFileSize(prepared.originalSize)} → ${formatFileSize(prepared.finalSize)})`
+        );
+      } else {
+        toast.success("File bukti berhasil diunggah.");
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengunggah bukti.");
+      const message = err instanceof Error ? err.message : "Gagal mengunggah bukti.";
+      setError(message);
+      toast.error(message);
     } finally {
       setUploading(false);
     }

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { isAuthEnabled } from "@/lib/auth";
 import { Navbar } from "@/views/layout/Navbar";
+import { ToastProvider } from "@/views/common/ToastProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,14 +26,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const authEnabled = isAuthEnabled();
+
   return (
     <html
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
-        <Navbar />
-        <main className="flex-1">{children}</main>
+      <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
+        <ToastProvider>
+          <Navbar authEnabled={authEnabled} />
+          <main className="flex-1">{children}</main>
+        </ToastProvider>
       </body>
     </html>
   );

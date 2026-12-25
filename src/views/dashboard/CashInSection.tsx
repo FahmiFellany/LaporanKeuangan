@@ -26,7 +26,7 @@ export function CashInSection({
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100 text-xs font-bold text-emerald-800">
             1
           </span>
-          1. Ringkasan Dana Masuk
+          Ringkasan Dana Masuk
         </h2>
         <button
           type="button"

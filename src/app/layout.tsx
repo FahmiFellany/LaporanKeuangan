@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
+import { Navbar } from "@/views/layout/Navbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "ERP Laporan Keuangan — Single-User Cashflow & Audit",
   description:
-    "Aplikasi web ERP Keuangan Single-User untuk pencatatan dana masuk, pengeluaran, audit bukti struk, rekonsiliasi Sub-Wallet, dan ekspor laporan CSV/Excel/PDF.",
+    "Aplikasi web ERP Keuangan Single-User berbasis OOP MVC untuk pencatatan dana masuk, pengeluaran, audit bukti struk, rekonsiliasi Sub-Wallet, dan ekspor CSV/Excel/PDF.",
 };
 
 export default function RootLayout({

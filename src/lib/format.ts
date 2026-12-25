@@ -1,101 +1,6 @@
-export interface ReceiptItem {
-  name: string;
-  qty: number;
-  unitPrice: number;
-  subtotal: number;
-}
+import type { ReceiptItem } from "@/models/types";
 
-export interface ReceiptDTO {
-  id: string;
-  receiptNumber: number | null;
-  transactionType: string;
-  merchantName: string;
-  merchantLocation: string | null;
-  sourceAccount: string;
-  referenceNo: string | null;
-  qrisRefNo: string | null;
-  itemsJson: string | null;
-  fileUrl: string | null;
-  createdAt: string;
-}
-
-export interface CashInDTO {
-  id: string;
-  date: string | null;
-  isInitialBalance: boolean;
-  description: string;
-  sourceAccount: string;
-  amount: number;
-  notes: string | null;
-  createdAt: string;
-}
-
-export interface SubWalletDTO {
-  id: string;
-  name: string;
-  allocatedAmount: number;
-  usedAmount: number;
-  adminFeeAmount: number;
-  refundedAmount: number;
-  remainingBalance: number;
-  status: string;
-  notes: string | null;
-  createdAt: string;
-  updatedAt: string;
-  _count?: {
-    cashOuts: number;
-  };
-}
-
-export interface CashOutDTO {
-  id: string;
-  transactionDate: string;
-  description: string;
-  category: string;
-  amount: number;
-  adminFee: number;
-  includeAdminInTotal: boolean;
-  totalAmount: number;
-  notes: string | null;
-  receiptId: string | null;
-  receipt: ReceiptDTO | null;
-  subWalletId: string | null;
-  subWallet: { id: string; name: string } | null;
-  createdAt: string;
-}
-
-export interface ReportSummaryDTO {
-  totalCashIn: number;
-  totalCashOut: number;
-  totalAdminFee: number;
-  totalSubWalletRemaining: number;
-  finalBalance: number;
-}
-
-export interface ReportResponseDTO {
-  periodLabel: string;
-  startDate: string | null;
-  endDate: string | null;
-  cashIns: CashInDTO[];
-  cashOuts: CashOutDTO[];
-  subWallets: SubWalletDTO[];
-  summary: ReportSummaryDTO;
-}
-
-export function formatRupiah(amount: number): string {
-  const isNegative = amount < 0;
-  const formatted = new Intl.NumberFormat("id-ID", {
-    maximumFractionDigits: 0,
-  }).format(Math.abs(Math.round(amount)));
-  return `${isNegative ? "-Rp " : "Rp "}${formatted}`;
-}
-
-export function formatRupiahAccounting(amount: number): string {
-  if (amount < 0) {
-    return `(Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.abs(Math.round(amount)))})`;
-  }
-  return formatRupiah(amount);
-}
+export * from "@/models/types";
 
 const MONTHS_ID = [
   "Januari",
@@ -127,24 +32,29 @@ const MONTHS_SHORT_ID = [
   "Des",
 ];
 
+export function formatRupiah(amount: number): string {
+  const isNegative = amount < 0;
+  const formatted = new Intl.NumberFormat("id-ID", {
+    maximumFractionDigits: 0,
+  }).format(Math.abs(Math.round(amount)));
+  return `${isNegative ? "-Rp " : "Rp "}${formatted}`;
+}
+
 export function formatDateId(dateInput: string | Date | null | undefined, shortMonth = false): string {
   if (!dateInput) return "-";
   const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
   if (Number.isNaN(d.getTime())) return "-";
-  const day = d.getDate();
   const month = shortMonth ? MONTHS_SHORT_ID[d.getMonth()] : MONTHS_ID[d.getMonth()];
-  const year = d.getFullYear();
-  return `${day} ${month} ${year}`;
+  return `${d.getDate()} ${month} ${d.getFullYear()}`;
 }
 
 export function formatDateInputValue(dateInput: string | Date | null | undefined): string {
   if (!dateInput) return "";
   const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
   if (Number.isNaN(d.getTime())) return "";
-  const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return `${d.getFullYear()}-${month}-${day}`;
 }
 
 export function formatPeriodLabel(startDate?: string | null, endDate?: string | null): string {
@@ -179,12 +89,7 @@ export function parseReceiptItems(itemsJson: string | null | undefined): Receipt
         const qty = Number(item.qty) || 1;
         const unitPrice = Number(item.unitPrice) || 0;
         const subtotal = Number(item.subtotal) || qty * unitPrice;
-        return {
-          name: String(item.name ?? ""),
-          qty,
-          unitPrice,
-          subtotal,
-        };
+        return { name: String(item.name ?? ""), qty, unitPrice, subtotal };
       });
   } catch {
     return [];
@@ -194,8 +99,7 @@ export function parseReceiptItems(itemsJson: string | null | undefined): Receipt
 export function getDisplayFileUrl(fileUrl: string | null | undefined): string | null {
   if (!fileUrl) return null;
   if (fileUrl.startsWith("/uploads/")) {
-    const filename = fileUrl.slice("/uploads/".length);
-    return `/api/uploads/${encodeURIComponent(filename)}`;
+    return `/api/uploads/${encodeURIComponent(fileUrl.slice("/uploads/".length))}`;
   }
   return fileUrl;
 }

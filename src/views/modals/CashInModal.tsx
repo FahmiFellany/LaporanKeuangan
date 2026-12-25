@@ -1,13 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { X, Landmark } from "lucide-react";
-import {
-  CashInDTO,
-  SOURCE_ACCOUNTS,
-  formatDateInputValue,
-  formatRupiah,
-} from "@/lib/format";
+import { Landmark, X } from "lucide-react";
+import { SOURCE_ACCOUNTS, formatDateInputValue, formatRupiah } from "@/lib/format";
+import type { CashInDTO } from "@/models/types";
+import { financeApi } from "@/services/FinanceApiService";
 
 interface CashInModalProps {
   open: boolean;
@@ -16,12 +13,7 @@ interface CashInModalProps {
   editingItem?: CashInDTO | null;
 }
 
-export function CashInModal({
-  open,
-  onClose,
-  onSaved,
-  editingItem,
-}: CashInModalProps) {
+export function CashInModal({ open, onClose, onSaved, editingItem }: CashInModalProps) {
   if (!open) return null;
 
   return (
@@ -78,29 +70,21 @@ function CashInModalContent({
 
     setSubmitting(true);
     try {
-      const url = editingItem ? `/api/cash-in/${editingItem.id}` : "/api/cash-in";
-      const method = editingItem ? "PATCH" : "POST";
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await financeApi.saveCashIn(
+        {
           isInitialBalance,
           date: isInitialBalance ? null : date,
           description: description.trim(),
           sourceAccount: sourceAccount.trim() || "Tunai",
           amount: parsedAmount,
           notes: notes.trim() || null,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error || "Gagal menyimpan dana masuk");
-        return;
-      }
+        },
+        editingItem?.id
+      );
       onSaved();
       onClose();
-    } catch {
-      setError("Terjadi kesalahan jaringan saat menyimpan.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan dana masuk.");
     } finally {
       setSubmitting(false);
     }
@@ -141,14 +125,15 @@ function CashInModalContent({
             </div>
           )}
 
-          {/* Toggle Saldo Awal */}
           <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
             <div>
               <div className="text-sm font-semibold text-emerald-950">
                 Sisa Uang Sebelumnya (Saldo Awal)
               </div>
               <div className="mt-0.5 text-xs text-emerald-700">
-                Otomatis mengisi kolom tanggal dengan <code className="rounded bg-white px-1 font-bold">-</code> dan selalu tampil di baris pertama laporan.
+                Otomatis mengisi kolom tanggal dengan{" "}
+                <code className="rounded bg-white px-1 font-bold">-</code> dan selalu tampil di
+                baris pertama laporan.
               </div>
             </div>
             <input
@@ -161,9 +146,7 @@ function CashInModalContent({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Tanggal
-              </label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Tanggal</label>
               {isInitialBalance ? (
                 <input
                   type="text"

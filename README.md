@@ -18,6 +18,16 @@ Aplikasi web ERP Keuangan full-stack **Single-User** (tanpa sistem login, langsu
   - **Export CSV** (`/api/export/csv`) dan **Export Excel `.xlsx`** (`/api/export/excel`) dengan struktur 3 bagian standar.
   - **Cetak / Export PDF Buku Bukti** (`/print`) berisi halaman Rekapitulasi Laporan diikuti halaman lampiran **"Bukti 1 dari N"** lengkap dengan foto struk dan tabel audit.
 
+## Arsitektur OOP MVC
+
+Proyek ini disusun dengan pola **OOP MVC (Model–View–Controller)** modular:
+
+- `src/models/` — Kelas OOP Model (`CashInModel`, `CashOutModel`, `SubWalletModel`, `ReportModel`) untuk validasi domain, kalkulasi saldo, dan akses Prisma ORM.
+- `src/controllers/` — Kelas OOP Controller (`BaseController`, `CashInController`, `CashOutController`, `SubWalletController`, `ReportController`, `UploadController`, `CsvExportController`, `ExcelExportController`) untuk menangani request HTTP dan ekspor file.
+- `src/services/` — Layanan API client OOP (`FinanceApiService`) yang memisahkan pemanggilan HTTP dari komponen tampilan.
+- `src/views/` — Komponen UI modular terpisah per domain (`layout/`, `dashboard/`, `modals/`, `sub-wallets/`, `print/`).
+- `src/app/` — Next.js App Router (route API & halaman tipis yang langsung mendelegasikan ke Controller/Model/View).
+
 ## Panduan Instalasi & Menjalankan Proyek
 
 1. **Install dependensi**:

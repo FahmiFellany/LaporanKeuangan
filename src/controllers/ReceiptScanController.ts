@@ -6,8 +6,15 @@ import { EXPENSE_CATEGORIES, SOURCE_ACCOUNTS, TRANSACTION_TYPES } from "@/lib/fo
 import { AppError, ValidationError } from "@/models/errors";
 import type { ReceiptScanResultDTO, ScannedReceiptItem } from "@/models/types";
 
-const SCAN_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"] as const;
+const SCAN_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+] as const;
 const MAX_SCAN_FILE_SIZE = 4 * 1024 * 1024; // 4 MB (aman di bawah limit 4.5 MB Vercel Functions)
+const PER_MODEL_TIMEOUT_MS = 18_000;
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -263,6 +270,7 @@ export class ReceiptScanController extends BaseController {
               responseMimeType: "application/json",
               responseSchema: RESPONSE_SCHEMA,
               temperature: 0.1,
+              abortSignal: AbortSignal.timeout(PER_MODEL_TIMEOUT_MS),
             },
           });
 
@@ -286,10 +294,28 @@ export class ReceiptScanController extends BaseController {
       }
 
       const errMsg = lastError instanceof Error ? lastError.message : "";
-      if (errMsg.includes("429") || errMsg.toLowerCase().includes("quota")) {
+      const lowerMsg = errMsg.toLowerCase();
+      if (errMsg.includes("429") || lowerMsg.includes("quota") || lowerMsg.includes("rate")) {
         throw new AppError(
           "Kuota Gemini API sedang mencapai batas (429). Silakan coba beberapa saat lagi.",
           429
+        );
+      }
+      if (
+        errMsg.includes("401") ||
+        errMsg.includes("403") ||
+        lowerMsg.includes("api key") ||
+        lowerMsg.includes("permission")
+      ) {
+        throw new AppError(
+          "GEMINI_API_KEY tidak valid atau belum memiliki izin akses Gemini API.",
+          401
+        );
+      }
+      if (errMsg.includes("503") || lowerMsg.includes("high demand") || lowerMsg.includes("unavailable")) {
+        throw new AppError(
+          "Server Gemini AI sedang sibuk (503). Silakan klik scan ulang beberapa detik lagi.",
+          503
         );
       }
 

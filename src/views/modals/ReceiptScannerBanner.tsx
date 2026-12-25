@@ -73,7 +73,7 @@ export function ReceiptScannerBanner({
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
               <span>Scan Struk Otomatis (AI)</span>
               <span className="rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200">
-                Gemini 2.5
+                Gemini AI
               </span>
             </div>
             <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">

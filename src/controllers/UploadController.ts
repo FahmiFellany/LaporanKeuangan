@@ -1,11 +1,11 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { BaseController } from "@/controllers/BaseController";
+import { prisma } from "@/lib/prisma";
 import { NotFoundError, ValidationError } from "@/models/errors";
 
 const ALLOWED_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf"]);
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4 MB (aman di bawah batas 4.5 MB Vercel Functions)
 
 const MIME_TO_EXT: Record<string, string> = {
   "image/png": ".png",
@@ -25,10 +25,6 @@ const EXT_TO_CONTENT_TYPE: Record<string, string> = {
 };
 
 export class UploadController extends BaseController {
-  private get uploadsDir(): string {
-    return path.join(process.cwd(), "public", "uploads");
-  }
-
   async upload(request: NextRequest) {
     try {
       const formData = await request.formData();
@@ -38,7 +34,7 @@ export class UploadController extends BaseController {
         throw new ValidationError("File bukti tidak ditemukan");
       }
       if (file.size > MAX_FILE_SIZE) {
-        throw new ValidationError("Ukuran file maksimal 10 MB");
+        throw new ValidationError("Ukuran file maksimal 4 MB");
       }
 
       const originalExt = path.extname(file.name).toLowerCase();
@@ -57,16 +53,23 @@ export class UploadController extends BaseController {
           .slice(0, 40) || "bukti";
 
       const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${baseName}${ext}`;
-      await mkdir(this.uploadsDir, { recursive: true });
+      const contentType = EXT_TO_CONTENT_TYPE[ext] || file.type || "application/octet-stream";
+      const data = new Uint8Array(await file.arrayBuffer());
 
-      const buffer = Buffer.from(await file.arrayBuffer());
-      await writeFile(path.join(this.uploadsDir, uniqueName), buffer);
+      await prisma.uploadedFile.create({
+        data: {
+          filename: uniqueName,
+          contentType,
+          size: file.size,
+          data,
+        },
+      });
 
       return this.ok({
         fileUrl: `/uploads/${uniqueName}`,
         filename: uniqueName,
         size: file.size,
-        type: file.type,
+        type: contentType,
       });
     } catch (error) {
       return this.handleError(error, "Gagal mengunggah file bukti");
@@ -80,18 +83,18 @@ export class UploadController extends BaseController {
         throw new ValidationError("Nama file tidak valid");
       }
 
-      const filePath = path.join(this.uploadsDir, safeName);
-      const ext = path.extname(safeName).toLowerCase();
-      const contentType = EXT_TO_CONTENT_TYPE[ext] || "application/octet-stream";
-
-      const fileBuffer = await readFile(filePath).catch(() => {
-        throw new NotFoundError("File tidak ditemukan");
+      const stored = await prisma.uploadedFile.findUnique({
+        where: { filename: safeName },
       });
 
-      return new NextResponse(fileBuffer, {
+      if (!stored) {
+        throw new NotFoundError("File tidak ditemukan");
+      }
+
+      return new NextResponse(new Uint8Array(stored.data), {
         status: 200,
         headers: {
-          "Content-Type": contentType,
+          "Content-Type": stored.contentType,
           "Cache-Control": "public, max-age=31536000, immutable",
         },
       });

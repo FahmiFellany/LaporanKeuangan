@@ -171,7 +171,7 @@ export function ReceiptDetailsSection({
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Upload Foto Struk / PDF Bukti (disimpan ke /public/uploads)
+              Upload Foto Struk / PDF Bukti
             </label>
             {!value.fileUrl ? (
               <div
@@ -195,7 +195,7 @@ export function ReceiptDetailsSection({
                     : "Tarik & lepas file di sini, atau klik untuk memilih"}
                 </div>
                 <div className="mt-1 text-[11px] text-slate-400">
-                  Mendukung PNG, JPG, WEBP, atau PDF (Maks. 10 MB)
+                  Mendukung PNG, JPG, WEBP, atau PDF (Maks. 4 MB)
                 </div>
                 <input
                   ref={fileInputRef}

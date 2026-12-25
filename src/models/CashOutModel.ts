@@ -1,4 +1,3 @@
-import { unlink } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 import { NotFoundError, ValidationError } from "@/models/errors";
@@ -228,10 +227,13 @@ export class CashOutModel {
 
     const updated = await prisma.$transaction(async (tx) => {
       let receiptId = existing.receiptId;
+      const previousFileUrl = existing.receipt?.fileUrl ?? null;
+      let nextFileUrl = previousFileUrl;
 
       if (input.receipt !== undefined) {
         if (this.hasReceiptContent(input.receipt)) {
           const payload = this.normalizeReceiptPayload(input.receipt, description);
+          nextFileUrl = payload.fileUrl;
           if (existing.receiptId) {
             await tx.receipt.update({ where: { id: existing.receiptId }, data: payload });
           } else {
@@ -242,10 +244,20 @@ export class CashOutModel {
             receiptId = createdReceipt.id;
           }
         } else if (existing.receiptId && input.receipt === null) {
+          nextFileUrl = null;
           await tx.cashOut.update({ where: { id }, data: { receiptId: null } });
           await tx.receipt.delete({ where: { id: existing.receiptId } });
           receiptId = null;
         }
+      }
+
+      if (
+        previousFileUrl &&
+        previousFileUrl !== nextFileUrl &&
+        previousFileUrl.startsWith("/uploads/")
+      ) {
+        const oldFilename = path.basename(previousFileUrl);
+        await tx.uploadedFile.deleteMany({ where: { filename: oldFilename } });
       }
 
       return tx.cashOut.update({
@@ -284,13 +296,11 @@ export class CashOutModel {
       if (existing.receiptId) {
         await tx.receipt.delete({ where: { id: existing.receiptId } });
       }
+      if (existing.receipt?.fileUrl?.startsWith("/uploads/")) {
+        const filename = path.basename(existing.receipt.fileUrl);
+        await tx.uploadedFile.deleteMany({ where: { filename } });
+      }
     });
-
-    if (existing.receipt?.fileUrl?.startsWith("/uploads/")) {
-      const filename = path.basename(existing.receipt.fileUrl);
-      const filePath = path.join(process.cwd(), "public", "uploads", filename);
-      await unlink(filePath).catch(() => {});
-    }
   }
 }
 

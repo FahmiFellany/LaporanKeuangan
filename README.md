@@ -37,7 +37,7 @@ Proyek ini disusun dengan pola **OOP MVC (Model–View–Controller)** modular:
    DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
    ```
    *(Jika menghubungkan database Neon/Supabase langsung lewat tab **Storage** di proyek Vercel, `DATABASE_URL` akan terisi otomatis.)*
-4. Klik **Deploy**. Vercel akan otomatis menjalankan `npm run vercel-build` (`prisma generate && prisma migrate deploy && next build`) sesuai konfigurasi di `vercel.json` untuk membuat seluruh tabel PostgreSQL secara otomatis.
+4. Klik **Deploy**. Vercel akan otomatis menjalankan `npm run build` (`prisma generate && prisma db push && next build`) untuk membuat seluruh tabel di database Neon secara otomatis.
 
 ## Panduan Instalasi & Menjalankan di Lokal
 
@@ -52,9 +52,9 @@ Proyek ini disusun dengan pola **OOP MVC (Model–View–Controller)** modular:
    ```
    Isi `DATABASE_URL` di `.env` dengan connection string PostgreSQL lokal atau cloud (Neon/Supabase).
 
-3. **Jalankan migrasi Prisma**:
+3. **Sinkronkan skema Prisma ke database**:
    ```bash
-   npx prisma migrate deploy
+   npx prisma db push
    ```
 
 4. **Jalankan server pengembangan**:

@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
 import {
   Calendar,
   DatabaseBackup,
   Download,
+  FileDown,
   FileSpreadsheet,
+  Loader2,
   Plus,
-  Printer,
   RotateCcw,
   Upload,
 } from "lucide-react";
@@ -24,6 +24,9 @@ interface DashboardToolbarProps {
   onAddCashIn: () => void;
   onAddCashOut: () => void;
   onRestoreBackupFile: (file: File) => void;
+  onDownloadPdf: () => void;
+  pdfGenerating?: boolean;
+  pdfProgressText?: string;
 }
 
 function getPresetRanges() {
@@ -60,6 +63,9 @@ export function DashboardToolbar({
   onAddCashIn,
   onAddCashOut,
   onRestoreBackupFile,
+  onDownloadPdf,
+  pdfGenerating = false,
+  pdfProgressText = "",
 }: DashboardToolbarProps) {
   const restoreInputRef = useRef<HTMLInputElement>(null);
   const presets = getPresetRanges();
@@ -196,13 +202,24 @@ export function DashboardToolbar({
               e.target.value = "";
             }}
           />
-          <Link
-            href={`/print${exportQuery}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+          <button
+            type="button"
+            disabled={pdfGenerating}
+            onClick={onDownloadPdf}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
           >
-            <Printer className="h-3.5 w-3.5" />
-            PDF Buku Bukti
-          </Link>
+            {pdfGenerating ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>{pdfProgressText || "Menyiapkan PDF..."}</span>
+              </>
+            ) : (
+              <>
+                <FileDown className="h-3.5 w-3.5" />
+                <span>Simpan PDF</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Filter, Search, X } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
+import { downloadReceiptsPdf } from "@/lib/pdfReceiptGenerator";
 import type { CashInDTO, CashOutDTO, ReportResponseDTO } from "@/models/types";
 import { financeApi } from "@/services/FinanceApiService";
 import { ConfirmDialog } from "@/views/common/ConfirmDialog";
@@ -48,6 +49,8 @@ export function DashboardView({ initialData }: DashboardViewProps) {
 
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfProgressText, setPdfProgressText] = useState("");
 
   const refreshReport = useCallback(
     async (sDate: string, eDate: string) => {
@@ -71,6 +74,32 @@ export function DashboardView({ initialData }: DashboardViewProps) {
   };
 
   const handleResetFilter = () => handleFilterChange("", "");
+
+  const handleDownloadPdf = async () => {
+    const count = data.cashOuts.filter((co) => Boolean(co.receipt)).length;
+    if (count === 0) {
+      toast.error("Belum ada bukti struk pada periode ini untuk disimpan ke PDF.");
+      return;
+    }
+
+    setPdfGenerating(true);
+    setPdfProgressText(`Menyiapkan (0/${count})...`);
+    try {
+      const result = await downloadReceiptsPdf(data.cashOuts, data.periodLabel, (curr, total) => {
+        setPdfProgressText(`Membuat PDF (${curr}/${total})...`);
+      });
+      if (!result.exported) {
+        toast.error("Belum ada bukti struk pada periode ini untuk disimpan ke PDF.");
+        return;
+      }
+      toast.success(`Berhasil mengunduh ${result.filename} (${result.count} halaman bukti).`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal membuat file PDF bukti struk.");
+    } finally {
+      setPdfGenerating(false);
+      setPdfProgressText("");
+    }
+  };
 
   const handleRestoreFile = async (file: File) => {
     try {
@@ -237,6 +266,9 @@ export function DashboardView({ initialData }: DashboardViewProps) {
           setCashOutOpen(true);
         }}
         onRestoreBackupFile={(file) => void handleRestoreFile(file)}
+        onDownloadPdf={() => void handleDownloadPdf()}
+        pdfGenerating={pdfGenerating}
+        pdfProgressText={pdfProgressText}
       />
 
       <SummaryCards
